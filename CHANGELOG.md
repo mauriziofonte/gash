@@ -6,6 +6,17 @@ All notable changes to Gash are documented here. The format follows
 the set of documented functions, the `--json` envelopes, the error contract
 and the `GASH_*` settings (see [AGENTS.md](AGENTS.md)).
 
+## [Unreleased]
+
+### Added
+
+- `gash localweb` supports PHP 8.6: discovery lists a PHP-FPM 8.6 (Homebrew's `php` formula is 8.6 now) instead of reporting it as a version gash localweb does not support.
+
+### Security
+
+- `llm_exec` ends an allowed redirection (`>&2`, `2>&1`, `>/dev/null`) only at a space, a tab, a newline, `;`, `|`, `&` or the end of the line. A carriage return or another control character right after it passed as the start of the next word, and bash then read the two as one redirection: `echo >&2` followed by a carriage return wrote a file named `2` plus that character. Such a line is now refused (`construct_not_allowed`). Found by fuzzing.
+- The binary is built with Go 1.27.5, which fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052 in the standard library's `net/http` and GO-2026-7038 in `encoding/json` (reported by govulncheck on Go 1.27.4).
+
 ## [4.1.3] - 2026-11-23
 
 An alias of your shell no longer changes what Gash's shell functions run, and `gash runtime upgrade node` (`nvmc`) no longer removes Node.js versions after a bad read.
