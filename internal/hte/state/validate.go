@@ -111,8 +111,9 @@ func checkStoredDocroot(p string) error {
 	return CheckDocrootText(p)
 }
 
-// SupportedPHP are the PHP versions discovery probes (hte-cli's list).
-var SupportedPHP = []string{"5.6", "7.0", "7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5"}
+// SupportedPHP are the PHP versions discovery probes: hte-cli's list (5.6
+// to 8.5) and the PHP releases since (8.6).
+var SupportedPHP = []string{"5.6", "7.0", "7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6"}
 
 var phpVersionRE = lazyre.MustCompile(`^[0-9]+\.[0-9]+$`)
 
