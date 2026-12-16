@@ -50,4 +50,17 @@ git -C "$stage/tree" tag "v$version"
 cp "$here/smoke.sh" "$stage/smoke.sh"
 chmod -R a+rX "$stage"
 
+# mirror.gcr.io refuses pulls over its per-minute quota (toomanyrequests)
+# when the whole matrix starts at once: pull with retries, so the smoke
+# fails on Gash, not on the registry.
+for attempt in 1 2 3 4; do
+    if docker pull -q "$image" >/dev/null; then
+        break
+    fi
+    if [ "$attempt" = 4 ]; then
+        echo "docker pull $image failed $attempt times" >&2
+        exit 1
+    fi
+    sleep $((attempt * 30))
+done
 docker run --rm -v "$stage:/smoke:ro" "$image" /bin/sh /smoke/smoke.sh
