@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GO_VERSION: "1.27.4"
+  GO_VERSION: "1.27.5"
 
 jobs:
   render:
@@ -36,7 +36,7 @@ jobs:
       # The job commits the re-recorded GIFs, so it keeps the credentials.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ env.GO_VERSION }}
           cache-dependency-path: go.sum
@@ -57,8 +57,9 @@ jobs:
           done
           sudo rm -f /etc/apache2/sites-enabled/* /etc/nginx/sites-enabled/*
 
-      # Installs vhs, ttyd, ffmpeg and the fonts; no tape is given here.
-      - uses: charmbracelet/vhs-action@f6d7db07a432fcd3b06772628d36a57f96d95dcf # v2.1.1
+      # Installs vhs (v2: it draws the terminal itself, no ttyd or browser)
+      # and the fonts; no tape is given here.
+      - uses: charmbracelet/vhs-action@0aaf74bab0f8f2acdeb31659800925cce8923073 # v3.0.0
 
       - name: Record the tapes
         env:
