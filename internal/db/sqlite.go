@@ -256,8 +256,15 @@ func (m *Module) sqlitePlan(c *invoke.Call, conn *sql.Conn, query string) output
 // renderEQP is the sqlite3 shell's eqp_render: "QUERY PLAN", then each
 // row under its parent with |-- (a sibling follows) or `-- (the last
 // one), its children indented by "|  " or "   ", at most 31 levels deep
-// (the shell's 100-byte prefix buffer).
+// (the 100-byte prefix buffer of the shells up to 3.51, the one 2.x ran).
 func renderEQP(plan []eqpRow) string {
+	return renderEQPPrefix(plan, 100)
+}
+
+// renderEQPPrefix is renderEQP with a prefix buffer of size bytes: 100 up
+// to sqlite3 3.51; 400 since 3.52, whose shell renders the plan through
+// QRF (ext/qrf/qrf.c).
+func renderEQPPrefix(plan []eqpRow, size int) string {
 	var b strings.Builder
 	b.WriteString("QUERY PLAN\n")
 	var level func(parent int64, prefix string)
@@ -275,7 +282,7 @@ func renderEQP(plan []eqpRow) string {
 				conn, indent = "`--", "   "
 			}
 			b.WriteString(prefix + conn + r.text + "\n")
-			if len(prefix) < 100-7 {
+			if len(prefix) < size-7 {
 				level(r.id, prefix+indent)
 			}
 		}

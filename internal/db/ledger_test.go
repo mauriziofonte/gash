@@ -125,9 +125,31 @@ func cliEQP(t *testing.T, db, query string) ([]eqpRow, string) {
 	return rows, string(tree)
 }
 
+// cliEQPPrefix is the prefix buffer of the sqlite3 shell on PATH, which
+// sets its depth limit: 100 bytes up to 3.51 (the limit renderEQP keeps),
+// 400 since 3.52 (the shell renders the plan through QRF).
+func cliEQPPrefix(t *testing.T) int {
+	t.Helper()
+	out, err := exec.Command("sqlite3", "--version").Output()
+	require.NoError(t, err)
+	fields := strings.Fields(string(out))
+	require.NotEmpty(t, fields, "sqlite3 --version printed nothing")
+	parts := strings.Split(fields[0], ".")
+	require.GreaterOrEqual(t, len(parts), 2, "sqlite3 --version: %q", out)
+	major, err1 := strconv.Atoi(parts[0])
+	minor, err2 := strconv.Atoi(parts[1])
+	require.NoError(t, err1, "sqlite3 --version: %q", out)
+	require.NoError(t, err2, "sqlite3 --version: %q", out)
+	if major > 3 || (major == 3 && minor >= 52) {
+		return 400
+	}
+	return 100
+}
+
 // TestLedger_DB08: the plan tree rebuilt from the plan rows is the sqlite3
-// shell's own rendering of the same rows, the depth limit included, and
-// llm_db_explain wraps it as [{plan}] with the table name in it.
+// shell's own rendering of the same rows, the depth limit of that shell
+// included, and llm_db_explain wraps it as [{plan}] with the table name in
+// it.
 func TestLedger_DB08(t *testing.T) {
 	d := physTemp(t)
 	db := sqliteFixture(t, d, "CREATE TABLE u(id INTEGER PRIMARY KEY, name TEXT, g INT); CREATE INDEX ix ON u(name);")
@@ -137,6 +159,7 @@ func TestLedger_DB08(t *testing.T) {
 		fmt.Fprintf(&chain, ", c%d AS MATERIALIZED (SELECT g FROM c%d ORDER BY random() LIMIT 3)", i, i-1)
 	}
 	chain.WriteString(" SELECT * FROM c40")
+	size := cliEQPPrefix(t)
 	for _, q := range []string{
 		"SELECT * FROM u WHERE id = 1",
 		"SELECT * FROM u WHERE name = 'x' ORDER BY g",
@@ -146,7 +169,7 @@ func TestLedger_DB08(t *testing.T) {
 		chain.String(),
 	} {
 		rows, tree := cliEQP(t, db, q)
-		require.Equal(t, tree, renderEQP(rows), q)
+		require.Equal(t, tree, renderEQPPrefix(rows, size), q)
 	}
 
 	m := frozen(New())
