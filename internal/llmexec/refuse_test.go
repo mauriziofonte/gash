@@ -47,6 +47,10 @@ func TestRefuse_Constructs(t *testing.T) {
 		"/bin/rm x":           "command_not_allowed",
 		"ls | xargs rm":       "command_not_allowed",
 		"echo 'open":          "unterminated_quote",
+		// Only space and tab end an allowed redirection: bash reads
+		// >&2'\r' as >&"2\r", a file (FuzzRenderRoundTrip).
+		"echo x >&2\r":    "construct_not_allowed",
+		"ls >\v/dev/null": "construct_not_allowed",
 	}
 	for line, want := range cases {
 		assertRefuse(t, line, cwd, want)

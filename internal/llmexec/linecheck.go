@@ -84,9 +84,13 @@ func (lc *lineChecker) lookupUser(name string) (string, bool) {
 }
 
 // redirRE is the 2.x redirection allowlist: 2>&1, >&2 / 1>&2, >/dev/null with
-// an optional 1 or 2 and spaces, and &>/dev/null, each at a word boundary and
-// followed by whitespace, ;, |, & or end of line.
-var redirRE = lazyre.MustCompile(`^(2>&1|1?>&2|[12]?>[[:space:]]*/dev/null|&>[[:space:]]*/dev/null)([[:space:];|&]|$)`)
+// an optional 1 or 2 and blanks, and &>/dev/null, each at a word boundary and
+// followed by a blank, a newline, ;, |, & or end of line. Blanks are space
+// and tab only, the ones bash and the tokenizer below split words on: with
+// [[:space:]], ">&2\r" passed as a redirection followed by the word "\r",
+// rendered as >&2'\r', which bash reads as >&"2\r" and writes a file
+// (found by FuzzRenderRoundTrip).
+var redirRE = lazyre.MustCompile(`^(2>&1|1?>&2|[12]?>[ \t]*/dev/null|&>[ \t]*/dev/null)([ \t\n;|&]|$)`)
 
 // checkAndRender parses and checks the whole line, returning the canonical
 // single-quoted script to run. It mirrors __llm_exec_check_line: each simple
