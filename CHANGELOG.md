@@ -6,7 +6,9 @@ All notable changes to Gash are documented here. The format follows
 the set of documented functions, the `--json` envelopes, the error contract
 and the `GASH_*` settings (see [AGENTS.md](AGENTS.md)).
 
-## [Unreleased]
+## [4.1.4] - 2026-12-16
+
+`gash localweb` finds a PHP-FPM 8.6, `llm_exec` refuses a redirection followed by a carriage return, and the binary is built with Go 1.27.5 for four standard-library advisories.
 
 ### Added
 
@@ -1329,6 +1331,8 @@ Upgrading from 1.x is guided: see [the 2.1.0 migration guide](https://github.com
 
 - Filesystem scanners rewritten: JSON envelopes and a single O(N) walk.
 
+[4.1.4]: https://github.com/mauriziofonte/gash/compare/v4.1.3...v4.1.4
+[4.1.3]: https://github.com/mauriziofonte/gash/compare/v4.1.2...v4.1.3
 [4.1.2]: https://github.com/mauriziofonte/gash/compare/v4.1.1...v4.1.2
 [4.1.1]: https://github.com/mauriziofonte/gash/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/mauriziofonte/gash/compare/v4.0.0...v4.1.0
